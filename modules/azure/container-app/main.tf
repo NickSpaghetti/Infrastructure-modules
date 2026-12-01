@@ -17,16 +17,14 @@ locals {
   }
 }
 
-resource "azurerm_resource_group" "this" {
-  name     = "rg-${var.project_name}-${var.environment}"
-  location = var.azure_region
-  tags     = local.common_tags
+data "azurerm_resource_group" "this" {
+  name = "rg-${var.project_name}-${var.environment}"
 }
 
 resource "azurerm_log_analytics_workspace" "this" {
   name                = "law-${var.project_name}-${var.environment}"
-  location            = azurerm_resource_group.this.location
-  resource_group_name = azurerm_resource_group.this.name
+  location            = data.azurerm_resource_group.this.location
+  resource_group_name = data.azurerm_resource_group.this.name
   sku                 = "PerGB2018"
   retention_in_days   = var.log_retention_days
   daily_quota_gb      = var.log_daily_quota_gb
@@ -35,8 +33,8 @@ resource "azurerm_log_analytics_workspace" "this" {
 
 resource "azurerm_container_app_environment" "this" {
   name                       = "cae-${var.project_name}-${var.environment}"
-  location                   = azurerm_resource_group.this.location
-  resource_group_name        = azurerm_resource_group.this.name
+  location                   = data.azurerm_resource_group.this.location
+  resource_group_name        = data.azurerm_resource_group.this.name
   log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
   tags                       = local.common_tags
 }
@@ -44,7 +42,7 @@ resource "azurerm_container_app_environment" "this" {
 resource "azurerm_container_app" "web" {
   name                         = "ca-${var.project_name}-web-${var.environment}"
   container_app_environment_id = azurerm_container_app_environment.this.id
-  resource_group_name          = azurerm_resource_group.this.name
+  resource_group_name          = data.azurerm_resource_group.this.name
   revision_mode                = "Single"
   tags                         = local.common_tags
 
@@ -130,7 +128,7 @@ resource "azurerm_container_app" "web" {
 resource "azurerm_consumption_budget_resource_group" "this" {
   count             = var.enable_budget ? 1 : 0
   name              = "budget-${var.project_name}-${var.environment}"
-  resource_group_id = azurerm_resource_group.this.id
+  resource_group_id = data.azurerm_resource_group.this.id
 
   amount     = var.monthly_budget_usd
   time_grain = "Monthly"
