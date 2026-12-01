@@ -59,3 +59,47 @@ resource "cloudflare_ruleset" "edge_cache" {
     }
   ]
 }
+
+resource "tls_private_key" "origin" {
+  count     = var.create_origin_ca_certificate ? 1 : 0
+  algorithm = "RSA"
+  rsa_bits  = 2048
+}
+
+resource "tls_cert_request" "origin" {
+  count           = var.create_origin_ca_certificate ? 1 : 0
+  private_key_pem = tls_private_key.origin[0].private_key_pem
+
+  subject {
+    common_name = var.hostname
+  }
+
+  dns_names = [var.hostname]
+}
+
+resource "cloudflare_origin_ca_certificate" "origin" {
+  count              = var.create_origin_ca_certificate ? 1 : 0
+  csr                = tls_cert_request.origin[0].cert_request_pem
+  hostnames          = [var.hostname]
+  request_type       = "origin-rsa"
+  requested_validity = var.origin_ca_validity_days
+
+  lifecycle {
+    # Cloudflare GET /certificates/{id} omits csr and requested_validity in provider v5.
+    ignore_changes = [csr, requested_validity]
+  }
+}
+
+resource "random_password" "origin_pfx" {
+  count   = var.create_origin_ca_certificate ? 1 : 0
+  length  = 32
+  special = false
+}
+
+resource "pkcs12_from_pem" "origin" {
+  count           = var.create_origin_ca_certificate ? 1 : 0
+  cert_pem        = cloudflare_origin_ca_certificate.origin[0].certificate
+  private_key_pem = tls_private_key.origin[0].private_key_pem
+  password        = random_password.origin_pfx[0].result
+  encoding        = "legacyDES"
+}

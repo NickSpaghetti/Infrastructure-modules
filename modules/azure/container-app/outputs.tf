@@ -18,6 +18,11 @@ output "container_app_fqdn" {
   value       = azurerm_container_app.web.ingress[0].fqdn
 }
 
+output "container_app_environment_id" {
+  description = "Resource ID of the Azure Container Apps Environment."
+  value       = azurerm_container_app_environment.this.id
+}
+
 output "environment_static_ip" {
   description = "Static IP address of the Container Apps Environment (for apex A-record / managed cert binding)."
   value       = azurerm_container_app_environment.this.static_ip_address

@@ -53,3 +53,20 @@ variable "cache_bypass_headers" {
   default     = {}
   description = "Optional map of lowercase request header name -> value that bypasses edge caching (e.g. { \"hx-request\" = \"true\" })."
 }
+
+variable "create_origin_ca_certificate" {
+  type        = bool
+  default     = false
+  description = "Generate a Cloudflare Origin CA certificate and PKCS#12 (.pfx) bundle for origin TLS (Full Strict)."
+}
+
+variable "origin_ca_validity_days" {
+  type        = number
+  default     = 5475
+  description = "Validity period in days for the Cloudflare Origin CA certificate (7, 30, 90, 365, 730, 1095, or 5475)."
+
+  validation {
+    condition     = contains([7, 30, 90, 365, 730, 1095, 5475], var.origin_ca_validity_days)
+    error_message = "origin_ca_validity_days must be one of 7, 30, 90, 365, 730, 1095, or 5475."
+  }
+}
