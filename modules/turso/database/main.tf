@@ -12,6 +12,6 @@ resource "turso_database" "this" {
 
 data "turso_database_token" "this" {
   id            = turso_database.this.id
-  authorization = "full-access"
+  authorization = var.token_authorization
   expiration    = var.token_expiration
 }

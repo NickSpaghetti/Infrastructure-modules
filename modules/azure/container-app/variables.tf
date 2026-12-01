@@ -88,6 +88,30 @@ variable "secrets" {
   description = "Map of environment variable name -> secret value. Each entry is stored as an Azure Container App secret and wired via secret_name."
 }
 
+variable "external_ingress" {
+  type        = bool
+  default     = true
+  description = "Expose Container App ingress externally (set false for internal-only services)."
+}
+
+variable "log_retention_days" {
+  type        = number
+  default     = 30
+  description = "Log Analytics workspace retention period in days."
+}
+
+variable "log_daily_quota_gb" {
+  type        = number
+  default     = 0.16
+  description = "Log Analytics daily ingestion quota target in GB."
+}
+
+variable "enable_budget" {
+  type        = bool
+  default     = true
+  description = "Create an Azure consumption budget alert on the Resource Group."
+}
+
 variable "allowed_ingress_cidrs" {
   type        = list(string)
   default     = []
@@ -96,16 +120,18 @@ variable "allowed_ingress_cidrs" {
 
 variable "budget_alert_email" {
   type        = string
-  description = "Email address receiving Azure consumption budget notifications."
+  default     = null
+  description = "Email address receiving Azure consumption budget notifications (required when enable_budget = true)."
 }
 
 variable "budget_start_date" {
   type        = string
-  description = "First day of the creation month in RFC3339 UTC (e.g. 2026-12-01T00:00:00Z). Keep stable after initial apply."
+  default     = null
+  description = "First day of the creation month in RFC3339 UTC (e.g. 2026-12-01T00:00:00Z). Required when enable_budget = true; keep stable after initial apply."
 
   validation {
-    condition     = can(regex("^[0-9]{4}-[0-9]{2}-01T00:00:00Z$", var.budget_start_date))
-    error_message = "budget_start_date must be the first day of a month in RFC3339 UTC format (YYYY-MM-01T00:00:00Z)."
+    condition     = var.budget_start_date == null || can(regex("^[0-9]{4}-[0-9]{2}-01T00:00:00Z$", var.budget_start_date))
+    error_message = "budget_start_date must be null or the first day of a month in RFC3339 UTC format (YYYY-MM-01T00:00:00Z)."
   }
 }
 

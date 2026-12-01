@@ -28,8 +28,8 @@ resource "azurerm_log_analytics_workspace" "this" {
   location            = azurerm_resource_group.this.location
   resource_group_name = azurerm_resource_group.this.name
   sku                 = "PerGB2018"
-  retention_in_days   = 30
-  daily_quota_gb      = 0.16 # Ingestion target (~5 GB/month); Azure daily cap can briefly overshoot
+  retention_in_days   = var.log_retention_days
+  daily_quota_gb      = var.log_daily_quota_gb
   tags                = local.common_tags
 }
 
@@ -106,7 +106,7 @@ resource "azurerm_container_app" "web" {
   }
 
   ingress {
-    external_enabled           = true
+    external_enabled           = var.external_ingress
     target_port                = var.target_port
     allow_insecure_connections = false
 
@@ -128,6 +128,7 @@ resource "azurerm_container_app" "web" {
 }
 
 resource "azurerm_consumption_budget_resource_group" "this" {
+  count             = var.enable_budget ? 1 : 0
   name              = "budget-${var.project_name}-${var.environment}"
   resource_group_id = azurerm_resource_group.this.id
 

@@ -10,7 +10,18 @@ variable "hostname" {
 
 variable "origin_hostname" {
   type        = string
-  description = "Origin target hostname for the proxied CNAME record."
+  description = "Origin target value for the DNS record (hostname for CNAME, IPv4 for A, IPv6 for AAAA)."
+}
+
+variable "origin_record_type" {
+  type        = string
+  default     = "CNAME"
+  description = "DNS record type for the origin (CNAME, A, or AAAA)."
+
+  validation {
+    condition     = contains(["CNAME", "A", "AAAA"], var.origin_record_type)
+    error_message = "origin_record_type must be CNAME, A, or AAAA."
+  }
 }
 
 variable "proxied" {

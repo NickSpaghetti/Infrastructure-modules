@@ -11,7 +11,7 @@ variable "group_name" {
 variable "primary_region" {
   type        = string
   default     = "iad"
-  description = "Primary Turso region code (e.g. iad for Ashburn VA, closest to Azure eastus2)."
+  description = "Primary Turso region code (e.g. iad for Ashburn VA)."
 }
 
 variable "database_name" {
@@ -27,7 +27,18 @@ variable "database_name" {
 variable "size_limit" {
   type        = string
   default     = "500mb"
-  description = "Maximum database storage size guardrail (e.g. 500mb)."
+  description = "Create-time maximum database storage size guardrail (e.g. 500mb)."
+}
+
+variable "token_authorization" {
+  type        = string
+  default     = "full-access"
+  description = "Database token authorization level (full-access or read-only)."
+
+  validation {
+    condition     = contains(["full-access", "read-only"], var.token_authorization)
+    error_message = "token_authorization must be full-access or read-only."
+  }
 }
 
 variable "token_expiration" {

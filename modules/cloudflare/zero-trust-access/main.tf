@@ -1,15 +1,24 @@
 resource "cloudflare_zero_trust_access_policy" "this" {
   account_id = var.cloudflare_account_id
   name       = var.policy_name
-  decision   = "allow"
+  decision   = var.decision
 
-  include = [
-    for addr in var.allowed_emails : {
-      email = {
-        email = addr
+  include = concat(
+    [
+      for addr in var.allowed_emails : {
+        email = {
+          email = addr
+        }
       }
-    }
-  ]
+    ],
+    [
+      for dom in var.allowed_email_domains : {
+        email_domain = {
+          domain = dom
+        }
+      }
+    ],
+  )
 }
 
 resource "cloudflare_zero_trust_access_application" "this" {

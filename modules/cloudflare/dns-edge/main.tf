@@ -18,7 +18,7 @@ locals {
 resource "cloudflare_dns_record" "origin" {
   zone_id = var.cloudflare_zone_id
   name    = var.hostname
-  type    = "CNAME"
+  type    = var.origin_record_type
   content = var.origin_hostname
   ttl     = var.proxied ? 1 : 300
   proxied = var.proxied

@@ -8,14 +8,27 @@ variable "policy_name" {
   description = "Display name for the reusable Cloudflare Zero Trust Access allow policy."
 }
 
-variable "allowed_emails" {
-  type        = list(string)
-  description = "List of allowlisted email addresses permitted by this policy."
+variable "decision" {
+  type        = string
+  default     = "allow"
+  description = "Access policy decision (allow, deny, non_identity, bypass)."
 
   validation {
-    condition     = length(var.allowed_emails) > 0
-    error_message = "allowed_emails must contain at least one email address."
+    condition     = contains(["allow", "deny", "non_identity", "bypass"], var.decision)
+    error_message = "decision must be allow, deny, non_identity, or bypass."
   }
+}
+
+variable "allowed_emails" {
+  type        = list(string)
+  default     = []
+  description = "Optional list of allowlisted individual email addresses."
+}
+
+variable "allowed_email_domains" {
+  type        = list(string)
+  default     = []
+  description = "Optional list of allowlisted email domains (e.g. example.com)."
 }
 
 variable "applications" {
