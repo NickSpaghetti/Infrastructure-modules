@@ -36,3 +36,15 @@ variable "min_tls" {
   default     = "1.2"
   description = "Minimum TLS version for the custom domain."
 }
+
+variable "abort_multipart_days" {
+  type        = number
+  default     = 7
+  description = "Automatically abort incomplete multipart uploads after this many days."
+}
+
+variable "expire_objects_after_days" {
+  type        = number
+  default     = null
+  description = "Optional lifecycle rule: automatically delete objects after this many days (e.g. 30 for dev buckets; null keeps objects indefinitely)."
+}
