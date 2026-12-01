@@ -8,10 +8,16 @@ variable "group_name" {
   }
 }
 
+variable "create_group" {
+  type        = bool
+  default     = false
+  description = "Create a dedicated Turso group (requires Scaler+ plan for >1 group). When false, uses existing group_name (e.g. default)."
+}
+
 variable "primary_region" {
   type        = string
-  default     = "iad"
-  description = "Primary Turso region code (e.g. iad for Ashburn VA)."
+  default     = "aws-us-east-1"
+  description = "Primary Turso AWS region code (e.g. aws-us-east-1 for Virginia)."
 }
 
 variable "database_name" {
