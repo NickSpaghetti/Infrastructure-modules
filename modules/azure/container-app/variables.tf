@@ -106,39 +106,10 @@ variable "log_daily_quota_gb" {
   description = "Log Analytics daily ingestion quota target in GB."
 }
 
-variable "enable_budget" {
-  type        = bool
-  default     = true
-  description = "Create an Azure consumption budget alert on the Resource Group."
-}
-
 variable "allowed_ingress_cidrs" {
   type        = list(string)
   default     = []
   description = "Optional list of CIDR blocks allowed to reach the Container App ingress. When non-empty, all other direct internet traffic is denied."
-}
-
-variable "budget_alert_email" {
-  type        = string
-  default     = null
-  description = "Email address receiving Azure consumption budget notifications (required when enable_budget = true)."
-}
-
-variable "budget_start_date" {
-  type        = string
-  default     = null
-  description = "First day of the creation month in RFC3339 UTC (e.g. 2026-12-01T00:00:00Z). Required when enable_budget = true; keep stable after initial apply."
-
-  validation {
-    condition     = var.budget_start_date == null || can(regex("^[0-9]{4}-[0-9]{2}-01T00:00:00Z$", var.budget_start_date))
-    error_message = "budget_start_date must be null or the first day of a month in RFC3339 UTC format (YYYY-MM-01T00:00:00Z)."
-  }
-}
-
-variable "monthly_budget_usd" {
-  type        = number
-  default     = 1
-  description = "Monthly Azure consumption budget threshold in USD."
 }
 
 variable "tags" {
