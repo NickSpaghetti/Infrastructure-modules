@@ -4,7 +4,7 @@ provider "turso" {
 }
 
 module "db" {
-  source = "../../modules/turso-database"
+  source = "../../../modules/turso/database"
 
   group_name     = "example-prod"
   primary_region = "iad"

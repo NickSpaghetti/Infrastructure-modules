@@ -3,7 +3,7 @@ provider "azurerm" {
 }
 
 module "app" {
-  source = "../../modules/azure-container-app"
+  source = "../../../modules/azure/container-app"
 
   project_name       = "example-app"
   environment        = "prod"

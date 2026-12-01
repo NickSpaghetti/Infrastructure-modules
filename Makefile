@@ -9,7 +9,7 @@ fmt:				## Format all OpenTofu files
 
 validate:			## Format-check and validate every module
 	@mise exec -- tofu fmt -check -recursive
-	@for dir in modules/*; do \
+	@for dir in modules/*/*; do \
 		echo "Validating $$dir..."; \
 		(cd "$$dir" && mise exec -- tofu init -backend=false -input=false >/dev/null && mise exec -- tofu validate) || exit $$?; \
 	done

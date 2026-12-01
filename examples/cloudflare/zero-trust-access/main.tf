@@ -1,7 +1,7 @@
 provider "cloudflare" {}
 
 module "access" {
-  source = "../../modules/cloudflare-zero-trust-access"
+  source = "../../../modules/cloudflare/zero-trust-access"
 
   cloudflare_account_id = "00000000000000000000000000000000"
   policy_name           = "Allow Example Admin"
