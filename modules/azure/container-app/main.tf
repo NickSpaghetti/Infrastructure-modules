@@ -142,7 +142,7 @@ resource "azurerm_consumption_budget_resource_group" "this" {
     threshold      = 50
     operator       = "GreaterThanOrEqualTo"
     threshold_type = "Actual"
-    contact_emails = [var.budget_alert_email]
+    contact_emails = [for e in split(",", var.budget_alert_email) : trimspace(e) if trimspace(e) != ""]
   }
 
   notification {
@@ -150,6 +150,6 @@ resource "azurerm_consumption_budget_resource_group" "this" {
     threshold      = 100
     operator       = "GreaterThanOrEqualTo"
     threshold_type = "Forecasted"
-    contact_emails = [var.budget_alert_email]
+    contact_emails = [for e in split(",", var.budget_alert_email) : trimspace(e) if trimspace(e) != ""]
   }
 }
