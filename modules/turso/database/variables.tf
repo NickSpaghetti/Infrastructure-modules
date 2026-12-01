@@ -1,23 +1,17 @@
+variable "organization_name" {
+  type        = string
+  description = "Turso organization slug."
+}
+
 variable "group_name" {
   type        = string
-  description = "Turso database group name (lowercase alphanumeric and hyphens)."
+  default     = "default"
+  description = "Existing Turso database group name (e.g. default)."
 
   validation {
     condition     = can(regex("^[a-z0-9-]{2,32}$", var.group_name))
     error_message = "group_name must be 2-32 lowercase alphanumeric characters or hyphens."
   }
-}
-
-variable "create_group" {
-  type        = bool
-  default     = false
-  description = "Create a dedicated Turso group (requires Scaler+ plan for >1 group). When false, uses existing group_name (e.g. default)."
-}
-
-variable "primary_region" {
-  type        = string
-  default     = "aws-us-east-1"
-  description = "Primary Turso AWS region code (e.g. aws-us-east-1 for Virginia)."
 }
 
 variable "database_name" {
@@ -28,12 +22,6 @@ variable "database_name" {
     condition     = can(regex("^[a-z0-9-]{2,64}$", var.database_name))
     error_message = "database_name must be 2-64 lowercase alphanumeric characters or hyphens."
   }
-}
-
-variable "size_limit" {
-  type        = string
-  default     = null
-  description = "Optional maximum database storage size guardrail (e.g. 500mb). Leave null on Turso Free tier."
 }
 
 variable "token_authorization" {

@@ -1,10 +1,10 @@
 terraform {
-  required_version = ">= 1.10.0"
+  required_version = ">= 1.9"
 
   required_providers {
     turso = {
-      source  = "celest-dev/turso"
-      version = "~> 0.2"
+      source  = "jpedroh/turso"
+      version = "~> 1.2"
     }
   }
 }
