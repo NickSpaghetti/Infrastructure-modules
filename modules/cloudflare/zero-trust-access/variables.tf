@@ -22,7 +22,8 @@ variable "applications" {
   type = map(object({
     name             = string
     domain           = string
+    type             = optional(string, "self_hosted")
     session_duration = optional(string, "24h")
   }))
-  description = "Map of key -> Access application definition (domain may include a path prefix such as example.com/admin)."
+  description = "Map of key -> Access application definition (domain may include a path prefix such as example.com/admin; type defaults to self_hosted)."
 }

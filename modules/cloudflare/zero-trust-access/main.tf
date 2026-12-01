@@ -18,7 +18,7 @@ resource "cloudflare_zero_trust_access_application" "this" {
   account_id       = var.cloudflare_account_id
   name             = each.value.name
   domain           = each.value.domain
-  type             = "self_hosted"
+  type             = each.value.type
   session_duration = each.value.session_duration
 
   policies = [
