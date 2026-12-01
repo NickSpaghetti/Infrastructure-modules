@@ -48,3 +48,9 @@ variable "expire_objects_after_days" {
   default     = null
   description = "Optional lifecycle rule: automatically delete objects after this many days (e.g. 30 for dev buckets; null keeps objects indefinitely)."
 }
+
+variable "create_s3_credentials" {
+  type        = bool
+  default     = false
+  description = "Create a bucket-scoped Cloudflare Account API token and export S3-compatible access_key_id and secret_access_key."
+}

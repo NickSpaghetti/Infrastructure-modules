@@ -54,3 +54,30 @@ resource "cloudflare_r2_bucket_lifecycle" "this" {
   bucket_name = cloudflare_r2_bucket.this.name
   rules       = local.lifecycle_rules
 }
+
+data "cloudflare_account_api_token_permission_groups_list" "r2_bucket_item_write" {
+  count      = var.create_s3_credentials ? 1 : 0
+  account_id = var.cloudflare_account_id
+  name       = "Workers%20R2%20Storage%20Bucket%20Item%20Write"
+  scope      = "com.cloudflare.edge.r2.bucket"
+}
+
+resource "cloudflare_account_token" "s3_rw" {
+  count      = var.create_s3_credentials ? 1 : 0
+  account_id = var.cloudflare_account_id
+  name       = "${var.bucket_name}-s3-rw"
+
+  policies = [
+    {
+      effect = "allow"
+      permission_groups = [
+        {
+          id = data.cloudflare_account_api_token_permission_groups_list.r2_bucket_item_write[0].result[0].id
+        }
+      ]
+      resources = jsonencode({
+        "com.cloudflare.edge.r2.bucket.${var.cloudflare_account_id}_default_${cloudflare_r2_bucket.this.name}" = "*"
+      })
+    }
+  ]
+}
