@@ -26,4 +26,5 @@ output "environment_static_ip" {
 output "custom_domain_verification_id" {
   description = "TXT ownership verification ID required for Azure Container Apps custom domain binding."
   value       = azurerm_container_app.web.custom_domain_verification_id
+  sensitive   = true
 }
