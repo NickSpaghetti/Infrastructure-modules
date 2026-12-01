@@ -40,3 +40,21 @@ variable "applications" {
   }))
   description = "Map of key -> Access application definition (domain may include a path prefix such as example.com/admin; type defaults to self_hosted)."
 }
+
+variable "create_service_token" {
+  type        = bool
+  default     = false
+  description = "Create a Cloudflare Access Service Token + non_identity Service Auth policy for automated CI smoke testing."
+}
+
+variable "service_token_name" {
+  type        = string
+  default     = null
+  description = "Display name for the Service Token (defaults to '<policy_name> CI Smoke Token')."
+}
+
+variable "service_token_duration" {
+  type        = string
+  default     = "8760h"
+  description = "Validity duration for the Service Token (e.g. '8760h' for 1 year or 'forever')."
+}
