@@ -32,8 +32,8 @@ variable "database_name" {
 
 variable "size_limit" {
   type        = string
-  default     = "500mb"
-  description = "Create-time maximum database storage size guardrail (e.g. 500mb)."
+  default     = null
+  description = "Optional maximum database storage size guardrail (e.g. 500mb). Leave null on Turso Free tier."
 }
 
 variable "token_authorization" {
