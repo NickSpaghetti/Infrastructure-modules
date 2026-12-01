@@ -7,6 +7,14 @@ locals {
     },
     var.tags,
   )
+
+  # Azure Container App secret names must be lowercase alphanumeric + hyphens
+  secret_refs = {
+    for env_name, val in var.secrets : env_name => {
+      secret_name = lower(replace(env_name, "_", "-"))
+      value       = val
+    }
+  }
 }
 
 resource "azurerm_resource_group" "this" {
@@ -40,120 +48,49 @@ resource "azurerm_container_app" "web" {
   revision_mode                = "Single"
   tags                         = local.common_tags
 
-  secret {
-    name  = "turso-database-url"
-    value = var.turso_database_url
-  }
-
-  secret {
-    name  = "turso-auth-token"
-    value = var.turso_auth_token
-  }
-
-  secret {
-    name  = "cf-access-aud"
-    value = var.cf_access_aud
-  }
-
-  secret {
-    name  = "admin-api-token"
-    value = var.admin_api_token
-  }
-
-  secret {
-    name  = "r2-access-key-id"
-    value = var.r2_access_key_id
-  }
-
-  secret {
-    name  = "r2-secret-access-key"
-    value = var.r2_secret_access_key
+  dynamic "secret" {
+    for_each = local.secret_refs
+    content {
+      name  = secret.value.secret_name
+      value = secret.value.value
+    }
   }
 
   template {
-    min_replicas = 0
-    max_replicas = 1
+    min_replicas = var.min_replicas
+    max_replicas = var.max_replicas
 
     http_scale_rule {
       name                = "http-concurrency"
-      concurrent_requests = "50"
+      concurrent_requests = tostring(var.http_concurrent_requests)
     }
 
     container {
       name   = "web"
       image  = var.container_image
-      cpu    = 0.25
-      memory = "0.5Gi"
+      cpu    = var.cpu
+      memory = var.memory
 
-      env {
-        name  = "ASPNETCORE_ENVIRONMENT"
-        value = "Production"
+      dynamic "env" {
+        for_each = var.env_vars
+        content {
+          name  = env.key
+          value = env.value
+        }
       }
 
-      env {
-        name        = "TURSO_DATABASE_URL"
-        secret_name = "turso-database-url"
-      }
-
-      env {
-        name        = "TURSO_AUTH_TOKEN"
-        secret_name = "turso-auth-token"
-      }
-
-      env {
-        name  = "CF_ACCESS_TEAM_DOMAIN"
-        value = var.cf_access_team_domain
-      }
-
-      env {
-        name        = "CF_ACCESS_AUD"
-        secret_name = "cf-access-aud"
-      }
-
-      env {
-        name  = "CF_ACCESS_ALLOWED_EMAIL"
-        value = var.cf_access_allowed_email
-      }
-
-      env {
-        name        = "ADMIN_API_TOKEN"
-        secret_name = "admin-api-token"
-      }
-
-      env {
-        name  = "R2_ENDPOINT_URL"
-        value = var.r2_endpoint_url
-      }
-
-      env {
-        name  = "R2_BUCKET_NAME"
-        value = var.r2_bucket_name
-      }
-
-      env {
-        name        = "R2_ACCESS_KEY_ID"
-        secret_name = "r2-access-key-id"
-      }
-
-      env {
-        name        = "R2_SECRET_ACCESS_KEY"
-        secret_name = "r2-secret-access-key"
-      }
-
-      env {
-        name  = "R2_PUBLIC_BASE_URL"
-        value = var.r2_public_base_url
-      }
-
-      env {
-        name  = "R2_REGION"
-        value = "auto"
+      dynamic "env" {
+        for_each = local.secret_refs
+        content {
+          name        = env.key
+          secret_name = env.value.secret_name
+        }
       }
 
       liveness_probe {
         transport               = "HTTP"
-        path                    = "/healthz"
-        port                    = 8080
+        path                    = var.health_check_path
+        port                    = var.target_port
         initial_delay           = 2
         interval_seconds        = 30
         failure_count_threshold = 3
@@ -161,8 +98,8 @@ resource "azurerm_container_app" "web" {
 
       readiness_probe {
         transport        = "HTTP"
-        path             = "/healthz"
-        port             = 8080
+        path             = var.health_check_path
+        port             = var.target_port
         interval_seconds = 10
       }
     }
@@ -170,7 +107,7 @@ resource "azurerm_container_app" "web" {
 
   ingress {
     external_enabled           = true
-    target_port                = 8080
+    target_port                = var.target_port
     allow_insecure_connections = false
 
     dynamic "ip_security_restriction" {

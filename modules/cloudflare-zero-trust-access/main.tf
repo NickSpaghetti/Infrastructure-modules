@@ -1,0 +1,30 @@
+resource "cloudflare_zero_trust_access_policy" "this" {
+  account_id = var.cloudflare_account_id
+  name       = var.policy_name
+  decision   = "allow"
+
+  include = [
+    for addr in var.allowed_emails : {
+      email = {
+        email = addr
+      }
+    }
+  ]
+}
+
+resource "cloudflare_zero_trust_access_application" "this" {
+  for_each = var.applications
+
+  account_id       = var.cloudflare_account_id
+  name             = each.value.name
+  domain           = each.value.domain
+  type             = "self_hosted"
+  session_duration = each.value.session_duration
+
+  policies = [
+    {
+      id         = cloudflare_zero_trust_access_policy.this.id
+      precedence = 1
+    }
+  ]
+}

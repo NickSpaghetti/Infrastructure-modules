@@ -1,6 +1,6 @@
 variable "project_name" {
   type        = string
-  description = "Short project identifier used to compose Azure resource names (max 16 lowercase alphanumeric/hyphen chars)."
+  description = "Short project identifier used to compose Azure resource names (2-16 lowercase alphanumeric/hyphen chars)."
 
   validation {
     condition     = can(regex("^[a-z0-9-]{2,16}$", var.project_name))
@@ -33,10 +33,65 @@ variable "container_image" {
   }
 }
 
+variable "target_port" {
+  type        = number
+  default     = 8080
+  description = "Container HTTP listening port."
+}
+
+variable "health_check_path" {
+  type        = string
+  default     = "/healthz"
+  description = "HTTP path for liveness and readiness probes."
+}
+
+variable "cpu" {
+  type        = number
+  default     = 0.25
+  description = "vCPU allocation per replica."
+}
+
+variable "memory" {
+  type        = string
+  default     = "0.5Gi"
+  description = "Memory allocation per replica."
+}
+
+variable "min_replicas" {
+  type        = number
+  default     = 0
+  description = "Minimum replica count (0 enables scale-to-zero)."
+}
+
+variable "max_replicas" {
+  type        = number
+  default     = 1
+  description = "Maximum replica count."
+}
+
+variable "http_concurrent_requests" {
+  type        = number
+  default     = 50
+  description = "HTTP concurrency threshold per replica for scale-out."
+}
+
+variable "env_vars" {
+  type        = map(string)
+  default     = {}
+  description = "Non-sensitive environment variables injected into the container."
+}
+
+variable "secrets" {
+  type        = map(string)
+  default     = {}
+  sensitive   = true
+  description = "Map of environment variable name -> secret value. Each entry is stored as an Azure Container App secret and wired via secret_name."
+}
+
 variable "allowed_ingress_cidrs" {
   type        = list(string)
   default     = []
-  description = "Optional list of CIDR blocks allowed to reach the Container App ingress (e.g. Cloudflare edge IPv4/IPv6 ranges). When non-empty, all other direct internet traffic to the ACA FQDN is denied."
+  description = "Optional list of CIDR blocks allowed to reach the Container App ingress. When non-empty, all other direct internet traffic is denied."
 }
 
 variable "budget_alert_email" {
@@ -58,67 +113,6 @@ variable "monthly_budget_usd" {
   type        = number
   default     = 1
   description = "Monthly Azure consumption budget threshold in USD."
-}
-
-variable "turso_database_url" {
-  type        = string
-  sensitive   = true
-  description = "Turso HTTPS database URL (https://...)."
-}
-
-variable "turso_auth_token" {
-  type        = string
-  sensitive   = true
-  description = "Turso database authentication token."
-}
-
-variable "cf_access_team_domain" {
-  type        = string
-  description = "Cloudflare Zero Trust Access team domain (e.g. team.cloudflareaccess.com)."
-}
-
-variable "cf_access_aud" {
-  type        = string
-  sensitive   = true
-  description = "Cloudflare Zero Trust Access application AUD tag."
-}
-
-variable "cf_access_allowed_email" {
-  type        = string
-  description = "Allowlisted admin email verified from Cloudflare Access JWTs."
-}
-
-variable "admin_api_token" {
-  type        = string
-  sensitive   = true
-  description = "Bearer token for /api/admin/* CLI publishing endpoints."
-}
-
-variable "r2_endpoint_url" {
-  type        = string
-  description = "S3-compatible endpoint URL for media object storage (e.g. https://<account>.r2.cloudflarestorage.com)."
-}
-
-variable "r2_bucket_name" {
-  type        = string
-  description = "Dedicated public media bucket name (isolated from IaC state bucket)."
-}
-
-variable "r2_access_key_id" {
-  type        = string
-  sensitive   = true
-  description = "Scoped S3/R2 access key ID for the media bucket."
-}
-
-variable "r2_secret_access_key" {
-  type        = string
-  sensitive   = true
-  description = "Scoped S3/R2 secret access key for the media bucket."
-}
-
-variable "r2_public_base_url" {
-  type        = string
-  description = "Public HTTPS base URL serving media bucket objects (e.g. https://media.example.com)."
 }
 
 variable "tags" {

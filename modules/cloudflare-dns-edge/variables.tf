@@ -1,0 +1,44 @@
+variable "cloudflare_zone_id" {
+  type        = string
+  description = "Cloudflare DNS Zone ID."
+}
+
+variable "hostname" {
+  type        = string
+  description = "Public hostname to route through Cloudflare (e.g. example.com or app.example.com)."
+}
+
+variable "origin_hostname" {
+  type        = string
+  description = "Origin target hostname for the proxied CNAME record."
+}
+
+variable "proxied" {
+  type        = bool
+  default     = true
+  description = "Whether traffic for hostname is proxied through Cloudflare Edge."
+}
+
+variable "txt_records" {
+  type        = map(string)
+  default     = {}
+  description = "Optional map of TXT record name -> raw value (e.g. domain ownership verification records)."
+}
+
+variable "enable_origin_cache_rule" {
+  type        = bool
+  default     = true
+  description = "Create a zone Edge Cache Rule that caches public responses respecting origin Cache-Control."
+}
+
+variable "cache_bypass_path_prefixes" {
+  type        = list(string)
+  default     = ["/admin", "/api/admin", "/healthz"]
+  description = "Case-insensitive URL path prefixes excluded from the Edge Cache Rule."
+}
+
+variable "cache_bypass_headers" {
+  type        = map(string)
+  default     = {}
+  description = "Optional map of lowercase request header name -> value that bypasses edge caching (e.g. { \"hx-request\" = \"true\" })."
+}
