@@ -2,6 +2,10 @@ resource "cloudflare_r2_bucket" "this" {
   account_id = var.cloudflare_account_id
   name       = var.bucket_name
   location   = var.location
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "cloudflare_r2_custom_domain" "this" {
