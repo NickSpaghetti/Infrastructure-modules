@@ -95,10 +95,12 @@ resource "azurerm_container_app" "web" {
       }
 
       readiness_probe {
-        transport        = "HTTP"
-        path             = var.health_check_path
-        port             = var.target_port
-        interval_seconds = 10
+        transport               = "HTTP"
+        path                    = var.health_check_path
+        port                    = var.target_port
+        interval_seconds        = 2
+        timeout                 = 2
+        success_count_threshold = 1
       }
     }
   }
