@@ -23,7 +23,7 @@ data "azurerm_resource_group" "this" {
 
 resource "azurerm_log_analytics_workspace" "this" {
   name                = "law-${var.project_name}-${var.environment}"
-  location            = data.azurerm_resource_group.this.location
+  location            = var.azure_region
   resource_group_name = data.azurerm_resource_group.this.name
   sku                 = "PerGB2018"
   retention_in_days   = var.log_retention_days
@@ -33,7 +33,7 @@ resource "azurerm_log_analytics_workspace" "this" {
 
 resource "azurerm_container_app_environment" "this" {
   name                       = "cae-${var.project_name}-${var.environment}"
-  location                   = data.azurerm_resource_group.this.location
+  location                   = var.azure_region
   resource_group_name        = data.azurerm_resource_group.this.name
   log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
   tags                       = local.common_tags
