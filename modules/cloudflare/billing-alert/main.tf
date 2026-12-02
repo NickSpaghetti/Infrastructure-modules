@@ -7,7 +7,7 @@ resource "cloudflare_notification_policy" "usage_alert" {
 
   account_id  = var.account_id
   name        = each.value.name
-  description = each.value.description
+  description = strcontains(lower(each.value.description), "opentofu") ? each.value.description : "${each.value.description} (Managed by OpenTofu)"
   alert_type  = "billing_usage_alert"
   enabled     = each.value.enabled
 

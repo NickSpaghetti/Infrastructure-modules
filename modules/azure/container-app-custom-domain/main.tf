@@ -1,5 +1,6 @@
 locals {
-  enabled = nonsensitive(trimspace(var.certificate_blob_base64) != "")
+  enabled     = nonsensitive(trimspace(var.certificate_blob_base64) != "")
+  common_tags = merge({ managed_by = "opentofu" }, var.tags)
 }
 
 resource "azurerm_container_app_environment_certificate" "this" {
@@ -8,7 +9,7 @@ resource "azurerm_container_app_environment_certificate" "this" {
   container_app_environment_id = var.container_app_environment_id
   certificate_blob_base64      = var.certificate_blob_base64
   certificate_password         = var.certificate_password
-  tags                         = var.tags
+  tags                         = local.common_tags
 
   lifecycle {
     create_before_destroy = true

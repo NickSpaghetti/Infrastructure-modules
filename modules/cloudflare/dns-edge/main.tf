@@ -22,6 +22,7 @@ resource "cloudflare_dns_record" "origin" {
   content = var.origin_hostname
   ttl     = var.proxied ? 1 : 300
   proxied = var.proxied
+  comment = "Managed by OpenTofu"
 }
 
 resource "cloudflare_dns_record" "txt" {
@@ -32,14 +33,16 @@ resource "cloudflare_dns_record" "txt" {
   type    = "TXT"
   content = "\"${each.value}\""
   ttl     = 300
+  comment = "Managed by OpenTofu"
 }
 
 resource "cloudflare_ruleset" "edge_cache" {
-  count   = var.enable_origin_cache_rule ? 1 : 0
-  zone_id = var.cloudflare_zone_id
-  name    = "${replace(var.hostname, ".", "-")}-edge-cache"
-  kind    = "zone"
-  phase   = "http_request_cache_settings"
+  count       = var.enable_origin_cache_rule ? 1 : 0
+  zone_id     = var.cloudflare_zone_id
+  name        = "${replace(var.hostname, ".", "-")}-edge-cache"
+  description = "Managed by OpenTofu"
+  kind        = "zone"
+  phase       = "http_request_cache_settings"
 
   rules = [
     {

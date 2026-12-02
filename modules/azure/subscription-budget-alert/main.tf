@@ -1,5 +1,6 @@
 locals {
-  emails = [for e in split(",", var.alert_emails) : trimspace(e) if trimspace(e) != ""]
+  emails      = [for e in split(",", var.alert_emails) : trimspace(e) if trimspace(e) != ""]
+  common_tags = merge({ managed_by = "opentofu" }, var.tags)
 }
 
 resource "azurerm_logic_app_workflow" "kill_switch" {
@@ -7,7 +8,7 @@ resource "azurerm_logic_app_workflow" "kill_switch" {
   name                = "la-${var.budget_name}-kill-switch"
   location            = var.kill_switch_location
   resource_group_name = var.kill_switch_resource_group_name
-  tags                = var.tags
+  tags                = local.common_tags
 
   identity {
     type = "SystemAssigned"
@@ -52,7 +53,7 @@ resource "azurerm_monitor_action_group" "kill_switch" {
   name                = "ag-${var.budget_name}-kill-switch"
   resource_group_name = var.kill_switch_resource_group_name
   short_name          = "budgetkill"
-  tags                = var.tags
+  tags                = local.common_tags
 
   logic_app_receiver {
     name                    = "stop-container-apps"
